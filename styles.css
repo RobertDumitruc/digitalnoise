@@ -344,6 +344,26 @@ button {
   --float-delay: -16s;
 }
 
+.artwork:nth-child(13) {
+  --w: 93%;
+  --x: 6%;
+  --y: -12px;
+  --float-x: 8px;
+  --float-y: 11px;
+  --float-speed: 24s;
+  --float-delay: -7s;
+}
+
+.artwork:nth-child(14) {
+  --w: 105%;
+  --x: -4%;
+  --y: 44px;
+  --float-x: -10px;
+  --float-y: -9px;
+  --float-speed: 20s;
+  --float-delay: -12s;
+}
+
 @keyframes float-panel {
   0%,
   100% {
@@ -375,9 +395,17 @@ button {
   }
 }
 
-.artwork:focus-visible,
+.artwork:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.98),
+    0 0 28px rgba(255, 255, 255, 0.42),
+    0 0 72px rgba(255, 255, 255, 0.22),
+    0 22px 62px rgba(0, 0, 0, 0.78);
+}
+
 .viewer-button:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid rgba(255, 255, 255, 0.88);
   outline-offset: 4px;
 }
 

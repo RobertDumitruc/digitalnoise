@@ -58,6 +58,64 @@ function focusArtwork(index) {
   });
 }
 
+function findDirectionalArtworkIndex(direction) {
+  const current = artworkButtons[browsedIndex];
+
+  if (!current) {
+    return browsedIndex;
+  }
+
+  const currentRect = current.getBoundingClientRect();
+  const currentCenterX = currentRect.left + currentRect.width / 2;
+  const currentCenterY = currentRect.top + currentRect.height / 2;
+  let bestIndex = browsedIndex;
+  let bestScore = Number.POSITIVE_INFINITY;
+
+  artworkButtons.forEach((button, index) => {
+    if (index === browsedIndex) {
+      return;
+    }
+
+    const rect = button.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const deltaX = centerX - currentCenterX;
+    const deltaY = centerY - currentCenterY;
+    let primaryDistance = 0;
+    let secondaryDistance = 0;
+    let alignmentPenalty = 0;
+
+    if (direction === "left" && deltaX < -12) {
+      primaryDistance = Math.abs(deltaX);
+      secondaryDistance = Math.abs(deltaY);
+      alignmentPenalty = Math.max(0, secondaryDistance - rect.height * 0.35);
+    } else if (direction === "right" && deltaX > 12) {
+      primaryDistance = Math.abs(deltaX);
+      secondaryDistance = Math.abs(deltaY);
+      alignmentPenalty = Math.max(0, secondaryDistance - rect.height * 0.35);
+    } else if (direction === "up" && deltaY < -12) {
+      primaryDistance = Math.abs(deltaY);
+      secondaryDistance = Math.abs(deltaX);
+      alignmentPenalty = Math.max(0, secondaryDistance - rect.width * 0.35);
+    } else if (direction === "down" && deltaY > 12) {
+      primaryDistance = Math.abs(deltaY);
+      secondaryDistance = Math.abs(deltaX);
+      alignmentPenalty = Math.max(0, secondaryDistance - rect.width * 0.35);
+    } else {
+      return;
+    }
+
+    const score = primaryDistance + secondaryDistance * 0.45 + alignmentPenalty * 3.2;
+
+    if (score < bestScore) {
+      bestScore = score;
+      bestIndex = index;
+    }
+  });
+
+  return bestIndex;
+}
+
 artworkButtons.forEach((button, index) => {
   button.addEventListener("click", () => {
     browsedIndex = index;
@@ -118,14 +176,24 @@ document.addEventListener("keydown", (event) => {
   }
 
   if (!isViewerOpen) {
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+    if (event.key === "ArrowLeft") {
       event.preventDefault();
-      focusArtwork(browsedIndex - 1);
+      focusArtwork(findDirectionalArtworkIndex("left"));
     }
 
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    if (event.key === "ArrowRight") {
       event.preventDefault();
-      focusArtwork(browsedIndex + 1);
+      focusArtwork(findDirectionalArtworkIndex("right"));
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      focusArtwork(findDirectionalArtworkIndex("up"));
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      focusArtwork(findDirectionalArtworkIndex("down"));
     }
 
     if ((event.key === "Enter" || event.key === " ") && document.activeElement?.classList.contains("artwork")) {
