@@ -374,6 +374,16 @@ button {
   --float-delay: -5s;
 }
 
+.artwork:nth-child(16) {
+  --w: 102%;
+  --x: -6%;
+  --y: 38px;
+  --float-x: -8px;
+  --float-y: 12px;
+  --float-speed: 21s;
+  --float-delay: -10s;
+}
+
 @keyframes float-panel {
   0%,
   100% {
